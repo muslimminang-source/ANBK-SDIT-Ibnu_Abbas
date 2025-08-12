@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi Ujian Berbasis Komputer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .btn-primary {
+            background-color: #2563eb;
+            color: white;
+            transition: background-color 0.3s;
+        }
+        .btn-primary:hover {
+            background-color: #1d4ed8;
+        }
+        .btn-secondary {
+            background-color: #e2e8f0;
+            color: #1e293b;
+            transition: background-color 0.3s;
+        }
+        .btn-secondary:hover {
+            background-color: #cbd5e1;
+        }
+        .btn-warning {
+            background-color: #f59e0b;
+            color: white;
+            transition: background-color 0.3s;
+        }
+        .btn-warning:hover {
+            background-color: #d97706;
+        }
+        .nav-item {
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+        .nav-item.answered {
+            background-color: #2563eb;
+            color: white;
+        }
+        .nav-item.doubtful {
+            background-color: #f59e0b;
+            color: white;
+        }
+        .nav-item.current {
+            border-color: #1e293b;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen">
+
+    <div id="main-container" class="w-full max-w-6xl mx-auto">
+
+        <!-- ===== HALAMAN LOGIN ===== -->
+        <div id="loginPage" class="bg-white p-8 md:p-12 rounded-2xl shadow-2xl max-w-md mx-auto">
+            <div class="text-center mb-8">
+                <img src="https://placehold.co/150x40/003366/FFFFFF?text=LOGO+SEKOLAH" alt="Logo Sekolah" class="mx-auto mb-4">
+                <h1 class="text-2xl font-bold text-gray-800">Selamat Datang</h1>
+                <p class="text-gray-500">Silakan login untuk memulai simulasi ujian.</p>
+            </div>
+            <form id="loginForm" class="space-y-6">
+                <div>
+                    <label for="studentName" class="block text-sm font-medium text-gray-700">Nama Lengkap</label>
+                    <input type="text" id="studentName" class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" required>
+                </div>
+                <div>
+                    <label for="studentNISN" class="block text-sm font-medium text-gray-700">NISN / No. Peserta</label>
+                    <input type="text" id="studentNISN" class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" required>
+                </div>
+                <div>
+                    <label for="studentborn" class="block text-sm font-medium text-gray-700">Tempat Lahir</label>
+                    <input type="text" id="studentborn" class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" required>
+                </div>
+                <div>
+                    <label for="studentborn2" class="block text-sm font-medium text-gray-700">Tanggal Lahir</label>
+                    <input type="text" id="studentborn2" class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" required>
+                </div>
+                <div>
+                    <label for="loginToken" class="block text-sm font-medium text-gray-700">Token</label>
+                    <input type="text" id="loginToken" class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" required>
+                </div>
+                <div id="tokenError" class="text-red-500 text-sm hidden">Token yang Anda masukkan salah.</div>
+                <button type="submit" class="w-full btn-primary font-bold py-3 px-4 rounded-lg shadow-lg transform hover:scale-105">Login</button>
+            </form>
+        </div>
+
+        <!-- ===== HALAMAN KONFIRMASI ===== -->
+        <div id="confirmPage" class="hidden bg-white p-8 md:p-12 rounded-2xl shadow-2xl max-w-2xl mx-auto">
+            <h2 class="text-2xl font-bold text-center text-gray-800 mb-6">Konfirmasi Data Peserta</h2>
+            <div class="bg-blue-50 border-l-4 border-blue-500 p-6 rounded-lg space-y-4">
+                <div>
+                    <p class="text-sm font-semibold text-gray-500">Nama Lengkap</p>
+                    <p id="confirmName" class="text-lg font-bold text-gray-900"></p>
+                </div>
+                <div>
+                    <p class="text-sm font-semibold text-gray-500">No. Peserta</p>
+                    <p id="confirmNISN" class="text-lg font-bold text-gray-900"></p>
+                </div>
+                <div>
+                    <p class="text-sm font-semibold text-gray-500">Mata Ujian</p>
+                    <p id="confirmSubject" class="text-lg font-bold text-gray-900">Literasi Membaca</p>
+                </div>
+                 <div>
+                    <p class="text-sm font-semibold text-gray-500">Alokasi Waktu</p>
+                    <p id="confirmTime" class="text-lg font-bold text-gray-900"></p>
+                </div>
+            </div>
+            <div class="mt-8 flex justify-between items-center">
+                <button onclick="backToLogin()" class="btn-secondary font-bold py-2 px-6 rounded-lg">Kembali</button>
+                <button onclick="startTest()" class="btn-primary font-bold py-3 px-8 rounded-lg shadow-lg transform hover:scale-105">Mulai</button>
+            </div>
+        </div>
+
+        <!-- ===== HALAMAN UJIAN ===== -->
+        <div id="testPage" class="hidden w-full">
+            <!-- Header Ujian -->
+            <header class="bg-white p-4 shadow-md rounded-t-2xl flex justify-between items-center">
+                <div class="flex items-center space-x-3">
+                    <img src="https://placehold.co/100x30/003366/FFFFFF?text=LOGO" alt="Logo" class="h-8">
+                    <span class="font-bold text-gray-700">Simulasi Ujian</span>
+                </div>
+                <div class="text-center">
+                    <p class="text-sm text-gray-500" id="studentNameHeader"></p>
+                    <p class="text-xs text-gray-400">Literasi Membaca</p>
+                </div>
+                <div class="bg-red-100 border border-red-200 text-red-600 font-bold text-xl px-4 py-2 rounded-lg">
+                    Sisa Waktu: <span id="timer">00:00:00</span>
+                </div>
+            </header>
+
+            <div class="flex flex-col md:flex-row gap-6 p-6">
+                <!-- Panel Soal -->
+                <main class="w-full md:w-2/3 bg-white p-6 rounded-2xl shadow-lg">
+                    <h3 class="font-bold text-gray-800 mb-2">Soal No. <span id="questionNumber">1</span></h3>
+                    <div id="questionContent" class="prose max-w-none text-gray-700">
+                        <!-- Konten soal dimuat di sini -->
+                    </div>
+                </main>
+
+                <!-- Panel Navigasi Soal -->
+                <aside class="w-full md:w-1/3 bg-white p-6 rounded-2xl shadow-lg">
+                    <h4 class="font-bold text-gray-800 mb-4 text-center">Navigasi Soal</h4>
+                    <div id="questionNav" class="grid grid-cols-5 gap-3 mb-6">
+                        <!-- Tombol navigasi soal dimuat di sini -->
+                    </div>
+                    <div class="flex flex-col space-y-4">
+                        <div class="flex justify-between">
+                            <button onclick="prevQuestion()" id="prevBtn" class="btn-secondary font-semibold py-2 px-4 rounded-lg flex-1 mr-2">Sebelumnya</button>
+                            <button onclick="toggleDoubtful()" id="doubtBtn" class="btn-warning font-semibold py-2 px-4 rounded-lg">Ragu-ragu</button>
+                        </div>
+                        <button onclick="nextQuestion()" id="nextBtn" class="btn-primary font-bold py-3 rounded-lg w-full">Berikutnya</button>
+                        <button onclick="confirmFinish()" id="finishBtn" class="bg-green-500 hover:bg-green-600 text-white font-bold py-3 rounded-lg w-full mt-4">Selesai</button>
+                    </div>
+                </aside>
+            </div>
+        </div>
+        
+        <!-- ===== HALAMAN SELESAI ===== -->
+        <div id="finishPage" class="hidden bg-white p-8 md:p-12 rounded-2xl shadow-2xl max-w-lg mx-auto text-center">
+            <svg class="w-20 h-20 text-green-500 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            <h2 class="text-3xl font-bold text-gray-800 mb-3">Ujian Telah Selesai</h2>
+            <p class="text-gray-600 mb-6">Terima kasih telah mengikuti simulasi ujian ini. Jawaban Anda telah berhasil direkam.</p>
+            <button onclick="window.location.reload()" class="btn-primary font-bold py-3 px-8 rounded-lg">Kembali ke Halaman Login</button>
+        </div>
+
+    </div>
+
+    <!-- Modal Konfirmasi Selesai -->
+    <div id="confirmModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white p-8 rounded-2xl shadow-xl max-w-sm mx-auto">
+            <h3 class="text-xl font-bold mb-4">Konfirmasi</h3>
+            <p class="text-gray-600 mb-6">Apakah Anda yakin ingin menyelesaikan ujian ini? Anda tidak akan bisa kembali ke halaman soal.</p>
+            <div class="flex justify-end space-x-4">
+                <button onclick="closeModal()" class="btn-secondary font-bold py-2 px-6 rounded-lg">Batal</button>
+                <button onclick="finishTest()" class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-6 rounded-lg">Ya, Selesaikan</button>
+            </div>
+        </div>
+    </div>
+
+
+<script>
+    // =================================================================
+    // PENGATURAN UJIAN - SILAKAN UBAH BAGIAN INI
+    // =================================================================
+
+    const EXAM_TOKEN = "ANBK2025"; // Ganti token sesuai keinginan
+    const EXAM_DURATION_MINUTES = 90; // Durasi ujian dalam menit
+
+    // Daftar Soal (Format: JSON)
+    // Anda bisa menambahkan soal sebanyak yang Anda mau di sini.
+    // Tipe soal: 'mc' (Multiple Choice / Pilihan Ganda), 'cb' (Checkbox / Pilihan Ganda Kompleks)
+    const questions = [
+        {
+            type: 'mc',
+            stimulus: `
+                <p class="mb-4"><strong>Bacalah teks berikut untuk menjawab soal nomor 1.</strong></p>
+                <div class="p-4 border rounded-lg bg-gray-50">
+                    <p>Hutan Amazon adalah hutan hujan tropis terbesar di dunia, mencakup sebagian besar Cekungan Amazon di Amerika Selatan. Hutan ini memiliki keanekaragaman hayati yang luar biasa, menjadi rumah bagi jutaan spesies serangga, tumbuhan, ikan, amfibi, reptil, burung, dan mamalia. Sayangnya, deforestasi menjadi ancaman serius bagi kelestarian Amazon.</p>
+                </div>
+            `,
+            question: "Apa ancaman utama yang dihadapi oleh Hutan Amazon menurut teks tersebut?",
+            options: [
+                "Perubahan iklim global",
+                "Invasi spesies asing",
+                "Deforestasi atau penggundulan hutan",
+                "Polusi air sungai"
+            ],
+            answer: "Deforestasi atau penggundulan hutan"
+        },
+        {
+            type: 'mc',
+            stimulus: `
+                <p class="mb-4"><strong>Perhatikan gambar dan teks berikut untuk menjawab soal nomor 2.</strong></p>
+                <div class="p-4 border rounded-lg bg-gray-50 text-center">
+                    <img src="https://placehold.co/400x250/EBF5FF/333333?text=Grafik+Siklus+Air" alt="Siklus Air" class="mx-auto rounded-lg mb-4">
+                    <p>Siklus air, atau siklus hidrologi, adalah sirkulasi air yang tidak pernah berhenti dari atmosfer ke bumi dan kembali ke atmosfer melalui kondensasi, presipitasi, evaporasi, dan transpirasi.</p>
+                </div>
+            `,
+            question: "Proses di mana uap air di atmosfer mendingin dan berubah menjadi titik-titik air disebut...",
+            options: [
+                "Evaporasi",
+                "Kondensasi",
+                "Presipitasi",
+                "Transpirasi"
+            ],
+            answer: "Kondensasi"
+        },
+        {
+            type: 'cb',
+            stimulus: `
+                <p class="mb-4"><strong>Bacalah teks berikut untuk menjawab soal nomor 3.</strong></p>
+                <div class="p-4 border rounded-lg bg-gray-50">
+                    <p>Piramida makanan adalah representasi grafis dari hubungan makan-memakan antar organisme dalam suatu ekosistem. Di bagian dasar terdapat produsen (tumbuhan), diikuti oleh konsumen tingkat I (herbivora), konsumen tingkat II (karnivora), dan seterusnya hingga puncak piramida yang ditempati oleh predator puncak.</p>
+                </div>
+            `,
+            question: "Berdasarkan teks, pilihlah dua pernyataan yang BENAR mengenai piramida makanan.",
+            options: [
+                "Tumbuhan berada di puncak piramida.",
+                "Herbivora adalah konsumen tingkat I.",
+                "Karnivora memakan produsen secara langsung.",
+                "Produsen menempati dasar piramida."
+            ],
+            answer: ["Herbivora adalah konsumen tingkat I.", "Produsen menempati dasar piramida."]
+        },
+        {
+            type: 'mc',
+            question: "Ibukota negara Indonesia adalah...",
+            options: ["Bandung", "Surabaya", "Jakarta", "Medan"],
+            answer: "Jakarta"
+        },
+        {
+            type: 'mc',
+            question: "Siapakah penemu bola lampu?",
+            options: ["Albert Einstein", "Isaac Newton", "Thomas Edison", "Nikola Tesla"],
+            answer: "Thomas Edison"
+        }
+    ];
+
+    // =================================================================
+    // SCRIPT INTI - JANGAN DIUBAH JIKA TIDAK YAKIN
+    // =================================================================
+
+    let currentQuestionIndex = 0;
+    let userAnswers = new Array(questions.length).fill(null);
+    let timerInterval;
+
+    // Elemen DOM
+    const loginPage = document.getElementById('loginPage');
+    const confirmPage = document.getElementById('confirmPage');
+    const testPage = document.getElementById('testPage');
+    const finishPage = document.getElementById('finishPage');
+    const loginForm = document.getElementById('loginForm');
+    const tokenError = document.getElementById('tokenError');
+    const studentNameInput = document.getElementById('studentName');
+    const studentNISNInput = document.getElementById('studentNISN');
+    const loginTokenInput = document.getElementById('loginToken');
+    const confirmModal = document.getElementById('confirmModal');
+
+    // Event Listener untuk form login
+    loginForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const enteredToken = loginTokenInput.value.trim();
+        if (enteredToken === EXAM_TOKEN) {
+            tokenError.classList.add('hidden');
+            showConfirmPage();
+        } else {
+            tokenError.classList.remove('hidden');
+        }
+    });
+
+    function showConfirmPage() {
+        document.getElementById('confirmName').textContent = studentNameInput.value;
+        document.getElementById('confirmNISN').textContent = studentNISNInput.value;
+        document.getElementById('confirmTime').textContent = `${EXAM_DURATION_MINUTES} menit`;
+        loginPage.classList.add('hidden');
+        confirmPage.classList.remove('hidden');
+    }
+
+    function backToLogin() {
+        confirmPage.classList.add('hidden');
+        loginPage.classList.remove('hidden');
+    }
+
+    function startTest() {
+        document.getElementById('studentNameHeader').textContent = studentNameInput.value;
+        confirmPage.classList.add('hidden');
+        testPage.classList.remove('hidden');
+        
+        setupQuestionNav();
+        loadQuestion(currentQuestionIndex);
+        startTimer(EXAM_DURATION_MINUTES * 60);
+    }
+
+    function setupQuestionNav() {
+        const navContainer = document.getElementById('questionNav');
+        navContainer.innerHTML = '';
+        questions.forEach((_, index) => {
+            const navBtn = document.createElement('div');
+            navBtn.textContent = index + 1;
+            navBtn.classList.add('nav-item', 'w-10', 'h-10', 'flex', 'items-center', 'justify-center', 'font-bold', 'rounded-lg', 'bg-gray-200');
+            navBtn.onclick = () => jumpToQuestion(index);
+            navContainer.appendChild(navBtn);
+        });
+    }
+
+    function loadQuestion(index) {
+        saveAnswer(); // Simpan jawaban dari soal sebelumnya
+        currentQuestionIndex = index;
+        const question = questions[index];
+        const questionContent = document.getElementById('questionContent');
+        
+        document.getElementById('questionNumber').textContent = index + 1;
+        
+        let optionsHTML = '<div class="space-y-3 mt-6">';
+        if (question.type === 'mc') {
+            question.options.forEach((option, i) => {
+                optionsHTML += `
+                    <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-blue-50">
+                        <input type="radio" name="option" value="${option}" class="h-5 w-5 text-blue-600 focus:ring-blue-500 border-gray-300">
+                        <span class="ml-4 text-gray-800">${option}</span>
+                    </label>
+                `;
+            });
+        } else if (question.type === 'cb') {
+            question.options.forEach((option, i) => {
+                optionsHTML += `
+                    <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-blue-50">
+                        <input type="checkbox" name="option" value="${option}" class="h-5 w-5 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                        <span class="ml-4 text-gray-800">${option}</span>
+                    </label>
+                `;
+            });
+        }
+        optionsHTML += '</div>';
+
+        questionContent.innerHTML = (question.stimulus || '') + `<p class="mt-6 font-semibold">${question.question}</p>` + optionsHTML;
+
+        restoreAnswer();
+        updateNavStatus();
+        updateNavButtons();
+    }
+
+    function saveAnswer() {
+        const question = questions[currentQuestionIndex];
+        if (question.type === 'mc') {
+            const selected = document.querySelector('input[name="option"]:checked');
+            userAnswers[currentQuestionIndex] = selected ? { answer: selected.value, doubtful: userAnswers[currentQuestionIndex]?.doubtful || false } : userAnswers[currentQuestionIndex];
+        } else if (question.type === 'cb') {
+            const selected = Array.from(document.querySelectorAll('input[name="option"]:checked')).map(cb => cb.value);
+            userAnswers[currentQuestionIndex] = selected.length > 0 ? { answer: selected, doubtful: userAnswers[currentQuestionIndex]?.doubtful || false } : userAnswers[currentQuestionIndex];
+        }
+    }
+
+    function restoreAnswer() {
+        const saved = userAnswers[currentQuestionIndex];
+        if (!saved) return;
+
+        const question = questions[currentQuestionIndex];
+        if (question.type === 'mc') {
+            const input = document.querySelector(`input[name="option"][value="${saved.answer}"]`);
+            if (input) input.checked = true;
+        } else if (question.type === 'cb') {
+            saved.answer.forEach(ans => {
+                const input = document.querySelector(`input[name="option"][value="${ans}"]`);
+                if (input) input.checked = true;
+            });
+        }
+    }
+    
+    function nextQuestion() {
+        if (currentQuestionIndex < questions.length - 1) {
+            loadQuestion(currentQuestionIndex + 1);
+        }
+    }
+
+    function prevQuestion() {
+        if (currentQuestionIndex > 0) {
+            loadQuestion(currentQuestionIndex - 1);
+        }
+    }
+
+    function jumpToQuestion(index) {
+        loadQuestion(index);
+    }
+
+    function toggleDoubtful() {
+        const currentAnswer = userAnswers[currentQuestionIndex] || { answer: null, doubtful: false };
+        currentAnswer.doubtful = !currentAnswer.doubtful;
+        userAnswers[currentQuestionIndex] = currentAnswer;
+        updateNavStatus();
+    }
+
+    function updateNavStatus() {
+        const navItems = document.getElementById('questionNav').children;
+        userAnswers.forEach((ans, index) => {
+            const navItem = navItems[index];
+            navItem.classList.remove('answered', 'doubtful', 'current');
+            if (ans) {
+                if (ans.doubtful) {
+                    navItem.classList.add('doubtful');
+                } else if (ans.answer && ans.answer.length > 0) {
+                    navItem.classList.add('answered');
+                }
+            }
+        });
+        navItems[currentQuestionIndex].classList.add('current');
+
+        const doubtBtn = document.getElementById('doubtBtn');
+        if (userAnswers[currentQuestionIndex]?.doubtful) {
+            doubtBtn.classList.remove('btn-warning');
+            doubtBtn.classList.add('bg-yellow-300', 'text-black');
+            doubtBtn.textContent = "Hilangkan Ragu";
+        } else {
+            doubtBtn.classList.add('btn-warning');
+            doubtBtn.classList.remove('bg-yellow-300', 'text-black');
+            doubtBtn.textContent = "Ragu-ragu";
+        }
+    }
+
+    function updateNavButtons() {
+        document.getElementById('prevBtn').disabled = currentQuestionIndex === 0;
+        document.getElementById('nextBtn').disabled = currentQuestionIndex === questions.length - 1;
+        document.getElementById('prevBtn').classList.toggle('opacity-50', currentQuestionIndex === 0);
+        document.getElementById('nextBtn').classList.toggle('opacity-50', currentQuestionIndex === questions.length - 1);
+    }
+
+    function startTimer(duration) {
+        let timer = duration;
+        const timerEl = document.getElementById('timer');
+        
+        timerInterval = setInterval(() => {
+            let hours = Math.floor(timer / 3600);
+            let minutes = Math.floor((timer % 3600) / 60);
+            let seconds = timer % 60;
+
+            hours = String(hours).padStart(2, '0');
+            minutes = String(minutes).padStart(2, '0');
+            seconds = String(seconds).padStart(2, '0');
+
+            timerEl.textContent = `${hours}:${minutes}:${seconds}`;
+
+            if (--timer < 0) {
+                finishTest(true); // Waktu habis
+            }
+        }, 1000);
+    }
+
+    function confirmFinish() {
+        saveAnswer();
+        updateNavStatus();
+        confirmModal.classList.remove('hidden');
+    }
+
+    function closeModal() {
+        confirmModal.classList.add('hidden');
+    }
+
+    function finishTest(timeUp = false) {
+        clearInterval(timerInterval);
+        if(!timeUp) saveAnswer();
+        console.log("Jawaban Akhir:", userAnswers); // Anda bisa mengirim data ini ke server
+        testPage.classList.add('hidden');
+        confirmModal.classList.add('hidden');
+        finishPage.classList.remove('hidden');
+    }
+
+</script>
+</body>
+</html>
